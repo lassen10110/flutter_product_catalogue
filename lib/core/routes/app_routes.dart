@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../features/products/models/product.dart';
 import '../../features/products/presentation/screens/product_catalogue_screen.dart';
+import '../../features/products/presentation/screens/product_details_screen.dart';
 
 abstract final class AppRoutes {
   static const catalogue = '/';
@@ -12,6 +14,12 @@ abstract final class AppRoutes {
         builder: (_) => const ProductCatalogueScreen(),
         settings: settings,
       ),
+      productDetails when settings.arguments is Product =>
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              ProductDetailsScreen(product: settings.arguments! as Product),
+          settings: settings,
+        ),
       _ => MaterialPageRoute<void>(
         builder: (_) => const ProductCatalogueScreen(),
         settings: settings,
