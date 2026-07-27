@@ -1,21 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../core/routes/app_routes.dart';
 import '../core/theme/app_theme.dart';
+import '../features/products/data/product_repository.dart';
+import '../features/products/data/product_service.dart';
+import '../features/products/state/product_controller.dart';
 
 class ProductCatalogueApp extends StatelessWidget {
-  const ProductCatalogueApp({super.key});
+  const ProductCatalogueApp({this.repository, super.key});
+
+  final ProductRepository? repository;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Product Catalogue',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
-      initialRoute: AppRoutes.catalogue,
-      onGenerateRoute: AppRoutes.onGenerateRoute,
+    return ChangeNotifierProvider(
+      create: (_) => ProductController(
+        repository: repository ?? RemoteProductRepository(ProductService()),
+      )..loadProducts(),
+      child: MaterialApp(
+        title: 'Product Catalogue',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.system,
+        initialRoute: AppRoutes.catalogue,
+        onGenerateRoute: AppRoutes.onGenerateRoute,
+      ),
     );
   }
 }
