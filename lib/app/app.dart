@@ -3,21 +3,29 @@ import 'package:provider/provider.dart';
 
 import '../core/routes/app_routes.dart';
 import '../core/theme/app_theme.dart';
+import '../features/products/data/favourite_storage.dart';
 import '../features/products/data/product_repository.dart';
 import '../features/products/data/product_service.dart';
 import '../features/products/state/product_controller.dart';
 
 class ProductCatalogueApp extends StatelessWidget {
-  const ProductCatalogueApp({this.repository, super.key});
+  const ProductCatalogueApp({
+    this.repository,
+    this.favouriteStorage,
+    super.key,
+  });
 
   final ProductRepository? repository;
+  final FavouriteStorage? favouriteStorage;
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => ProductController(
         repository: repository ?? RemoteProductRepository(ProductService()),
-      )..loadProducts(),
+        favouriteStorage:
+            favouriteStorage ?? SharedPreferencesFavouriteStorage(),
+      )..initialize(),
       child: MaterialApp(
         title: 'Product Catalogue',
         debugShowCheckedModeBanner: false,
