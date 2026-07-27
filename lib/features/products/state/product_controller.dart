@@ -1,14 +1,16 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/favourite_storage.dart';
 import '../data/product_repository.dart';
 import '../models/product.dart';
 
 enum ProductStatus { initial, loading, success, failure }
 
 class ProductController extends ChangeNotifier {
-  ProductController({required this.repository});
+  ProductController({required this.repository, required this.favouriteStorage});
 
   final ProductRepository repository;
+  final FavouriteStorage favouriteStorage;
   final Set<int> _favouriteIds = <int>{};
 
   ProductStatus _status = ProductStatus.initial;
@@ -30,6 +32,11 @@ class ProductController extends ChangeNotifier {
   }
 
   bool isFavourite(int productId) => _favouriteIds.contains(productId);
+
+  Future<void> initialize() async {
+    await _restoreFavourites();
+    await loadProducts();
+  }
 
   Future<void> loadProducts() async {
     _status = ProductStatus.loading;
@@ -54,10 +61,27 @@ class ProductController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggleFavourite(int productId) {
+  Future<void> toggleFavourite(int productId) async {
     if (!_favouriteIds.add(productId)) {
       _favouriteIds.remove(productId);
     }
     notifyListeners();
+
+    try {
+      await favouriteStorage.writeFavouriteIds(_favouriteIds);
+    } on Exception {
+      // Favourites remain available for this session if persistence fails.
+    }
+  }
+
+  Future<void> _restoreFavourites() async {
+    try {
+      _favouriteIds
+        ..clear()
+        ..addAll(await favouriteStorage.readFavouriteIds());
+      notifyListeners();
+    } on Exception {
+      // A storage failure must not prevent the catalogue from loading.
+    }
   }
 }
