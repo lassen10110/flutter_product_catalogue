@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/routes/app_routes.dart';
 import '../../state/product_controller.dart';
 import '../widgets/catalogue_state_view.dart';
 import '../widgets/product_card.dart';
@@ -110,6 +111,9 @@ class _ProductCatalogueScreenState extends State<ProductCatalogueScreen> {
           return ProductCard(
             product: product,
             isFavourite: controller.isFavourite(product.id),
+            onPressed: () => Navigator.of(
+              context,
+            ).pushNamed(AppRoutes.productDetails, arguments: product),
             onFavouritePressed: () => controller.toggleFavourite(product.id),
           );
         },
