@@ -22,6 +22,10 @@ class ProductController extends ChangeNotifier {
   String get searchQuery => _searchQuery;
   String? get errorMessage => _errorMessage;
 
+  List<Product> get favouriteProducts => _products
+      .where((product) => _favouriteIds.contains(product.id))
+      .toList(growable: false);
+
   List<Product> get visibleProducts {
     final query = _searchQuery.trim().toLowerCase();
     if (query.isEmpty) return _products;
