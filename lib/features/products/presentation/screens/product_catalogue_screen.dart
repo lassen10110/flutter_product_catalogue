@@ -30,7 +30,16 @@ class _ProductCatalogueScreenState extends State<ProductCatalogueScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Discover'),
-        actions: const [_ThemeModeMenu(), SizedBox(width: 8)],
+        actions: [
+          IconButton(
+            tooltip: 'View favourites',
+            onPressed: () =>
+                Navigator.of(context).pushNamed(AppRoutes.favourites),
+            icon: const Icon(Icons.favorite_outline),
+          ),
+          const _ThemeModeMenu(),
+          const SizedBox(width: 8),
+        ],
       ),
       body: SafeArea(
         child: Column(
