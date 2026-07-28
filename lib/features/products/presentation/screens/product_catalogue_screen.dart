@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../core/routes/app_routes.dart';
+import '../../../../core/theme/theme_controller.dart';
 import '../../state/product_controller.dart';
 import '../widgets/catalogue_state_view.dart';
 import '../widgets/product_card.dart';
@@ -27,7 +28,10 @@ class _ProductCatalogueScreenState extends State<ProductCatalogueScreen> {
     final controller = context.watch<ProductController>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Discover')),
+      appBar: AppBar(
+        title: const Text('Discover'),
+        actions: const [_ThemeModeMenu(), SizedBox(width: 8)],
+      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -119,5 +123,55 @@ class _ProductCatalogueScreenState extends State<ProductCatalogueScreen> {
         },
       ),
     );
+  }
+}
+
+class _ThemeModeMenu extends StatelessWidget {
+  const _ThemeModeMenu();
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = context.watch<ThemeController>();
+
+    return PopupMenuButton<ThemeMode>(
+      tooltip: 'Choose theme',
+      initialValue: controller.themeMode,
+      onSelected: controller.setThemeMode,
+      icon: Icon(_themeIcon(controller.themeMode)),
+      itemBuilder: (context) => const [
+        PopupMenuItem(
+          value: ThemeMode.system,
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.brightness_auto_outlined),
+            title: Text('System theme'),
+          ),
+        ),
+        PopupMenuItem(
+          value: ThemeMode.light,
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.light_mode_outlined),
+            title: Text('Light theme'),
+          ),
+        ),
+        PopupMenuItem(
+          value: ThemeMode.dark,
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.dark_mode_outlined),
+            title: Text('Dark theme'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  IconData _themeIcon(ThemeMode mode) {
+    return switch (mode) {
+      ThemeMode.system => Icons.brightness_auto_outlined,
+      ThemeMode.light => Icons.light_mode_outlined,
+      ThemeMode.dark => Icons.dark_mode_outlined,
+    };
   }
 }
